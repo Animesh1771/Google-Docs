@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Hello</title>
+</head>
+<body>
+
+<h2>Hello</h2>
+
+<form action="/user/dashboard" method="post">
+    <label>Name:</label><br>
+    <input type="text" name="name" required><br><br>
+
+    <label>Email:</label><br>
+    <input type="email" name="email" required><br><br>
+
+    <label>Password:</label><br>
+    <input type="password" name="password" required><br><br>
+
+    <button type="submit">Register</button>
+</form>
+
+<p th:if="${error}" th:text="${error}" style="color:red;"></p>
+
+<a href="/user/login">Already have an account? Login</a>
+
+<form action="/user/logout" method="post">
+    <button type="submit">Logout</button>
+</form>
+<br>
+<button onclick="logout()">Logout</button>
+
+<script>
+    function logout() {
+        fetch('/user/logout', {
+            method: 'POST'
+        });
+    }
+</script>
+
+
+</body>
+</html>
