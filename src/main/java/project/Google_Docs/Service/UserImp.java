@@ -20,7 +20,6 @@ public class UserImp implements UserService {
             throw new IllegalArgumentException("Email already in use");
         }
         log.info("userService called successfully");
-        System.out.println("hello");
         User user = new User();
         user.setName(name);
         user.setEmail(email);

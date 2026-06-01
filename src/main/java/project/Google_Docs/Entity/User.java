@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "users")
 @Data
@@ -21,8 +24,12 @@ public class User {
 
     private String name;
 
-//    @Enumerated(EnumType.STRING)
-//    private Role role = Role.USER;
-//
-//    public enum Role { USER, ADMIN }
+    @OneToMany(
+            mappedBy      = "user",
+            cascade       = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch         = FetchType.LAZY
+    )
+    private List<DocumentPermission> permissions = new ArrayList<>();
+
 }

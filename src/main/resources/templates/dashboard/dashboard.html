@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Google Docs — Dashboard</title>
+<!--    <link rel="stylesheet" th:href="@{/css/dashboard.css}"/>-->
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 24px;
+            border-bottom: 0.5px solid #e0e0e0;
+            background: #fff;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .search input {
+            width: 480px;
+            padding: 8px 16px;
+            border: 0.5px solid #ccc;
+            border-radius: 8px;
+            background: #f5f5f5;
+            font-size: 14px;
+        }
+
+        .content { padding: 32px; }
+
+        .section-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+
+        .new-doc-row { display: flex; gap: 16px; margin-bottom: 32px; }
+
+        .new-doc-card {
+            width: 140px;
+            border: 0.5px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .new-doc-thumb {
+            height: 110px;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            border-bottom: 0.5px solid #e0e0e0;
+        }
+
+        .new-doc-label { padding: 8px 10px; font-size: 12px; color: #666; }
+
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .doc-card {
+            border: 0.5px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .doc-card:hover { border-color: #aaa; }
+
+        .doc-thumb-link { text-decoration: none; display: block; }
+
+        .doc-thumb {
+            height: 130px;
+            background: #f9f9f9;
+            border-bottom: 0.5px solid #e0e0e0;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .doc-thumb-line {
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+        }
+        .doc-thumb-line.title { height: 8px; background: #bbb; width: 70%; }
+        .doc-thumb-line.full  { width: 100%; }
+        .doc-thumb-line.med   { width: 80%; }
+
+        .doc-meta {
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .doc-title {
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+        }
+
+        .doc-date { font-size: 11px; color: #999; margin-top: 2px; }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0.5;
+        }
+        .delete-btn:hover { opacity: 1; }
+
+        .logout-btn {
+            padding: 6px 14px;
+            border: 0.5px solid #ccc;
+            border-radius: 8px;
+            background: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 48px 0;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<header class="topbar">
+    <div class="logo">
+        <div class="logo-icon">📄</div>
+        Docs
+    </div>
+
+    <div class="search">
+        <input type="text" placeholder="Search documents"/>
+    </div>
+
+    <div class="user-area">
+        <!-- Logged-in user's name -->
+        <span sec:authentication="name" style="font-size:13px;color:var(--color-text-secondary)"></span>
+
+        <!-- Logout -->
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+</header>
+
+<!-- Main content -->
+<main class="content">
+
+    <!-- New document -->
+    <p class="section-label">Start a new document</p>
+    <div class="new-doc-row">
+        <form th:action="@{/documents/new}" method="post" class="new-doc-form">
+            <input type="hidden" name="title" value="Untitled document"/>
+            <button type="submit" class="new-doc-card">
+                <div class="new-doc-thumb">+</div>
+                <div class="new-doc-label">Blank document</div>
+            </button>
+        </form>
+    </div>
+
+    <!-- Document list -->
+    <div class="docs-header">
+        <p class="section-label">Recent documents</p>
+    </div>
+
+    <!-- Empty state -->
+    <div th:if="${#lists.isEmpty(docs)}" class="empty">
+        <p>No documents yet. Create one above.</p>
+    </div>
+
+    <!-- Document grid -->
+    <div class="docs-grid" th:unless="${#lists.isEmpty(docs)}">
+        <div class="doc-card" th:each="doc : ${docs}">
+
+            <!-- Thumbnail — click to open editor -->
+            <a th:href="@{/documents/edit/{id}(id=${doc.id})}" class="doc-thumb-link">
+                <div class="doc-thumb">
+                    <div class="doc-thumb-line title"></div>
+                    <div class="doc-thumb-line full"></div>
+                    <div class="doc-thumb-line med"></div>
+                    <div class="doc-thumb-line full"></div>
+                </div>
+            </a>
+
+            <!-- Meta row -->
+            <div class="doc-meta">
+                <div>
+                    <div class="doc-title" th:text="${doc.title}">Untitled</div>
+                    <div class="doc-date"
+                         th:text="${#temporals.format(doc.updatedAt, 'MMM d, yyyy')}">
+                        Jan 1, 2024
+                    </div>
+                </div>
+
+                <!-- Delete button -->
+                <form th:action="@{/documents/delete/{id}(id=${doc.id})}"
+                      method="post"
+                      onsubmit="return confirm('Delete this document?')">
+                    <button type="submit" class="delete-btn" title="Delete">🗑</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+</body>
+</html>

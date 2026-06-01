@@ -81,7 +81,7 @@ public class AuthController {
 
     @GetMapping("/dashboard")
     public String dashboard() {
-        return "auth/dashboard";
+        return "dashboard/editor";
     }
 
     @PostMapping("/logout")
